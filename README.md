@@ -10,17 +10,17 @@ The goal here was to figure out what makes a used car more or less expensive, so
 
 ## What I did
 
-The data needed a lot of cleanup before it was usable. Almost 33K listings had a price of $0 (mostly "call for price" ads), a few had prices in the billions, and some cars had 10 million miles on them. I kept cars priced between $1,000 and $100,000 with under 300K miles and model years from 1990 on. I also removed a large number of duplicate listings, since dealers tend to post the same car in multiple regions. That left about 240K cars.
+The data needed a lot of cleanup before it was usable. Almost 33K listings had a price of 0 (mostly "call for price" ads), a few had prices in the billions, and some cars had 10 million miles on them. I kept cars priced between 1,000 and 100,000 dollars with under 300K miles and model years from 1990 on. I also removed a large number of duplicate listings, since dealers tend to post the same car in multiple regions. That left about 240K cars.
 
 Several columns had a lot of missing values. I dropped `size` because it was mostly empty. For the other categorical columns I filled the blanks with "unknown" instead of dropping the rows, because otherwise I would have lost most of the data. I also turned model year into car age, which is easier to talk about.
 
-Prices are heavily skewed, so I modeled log(price) instead of price. This also means the results can be read as percent changes, which made more sense to me than dollar amounts since a $50K truck and a $5K sedan don't lose value the same way in dollars.
+Prices are heavily skewed, so I modeled log(price) instead of price. This also means the results can be read as percent changes, which made more sense to me than dollar amounts since a 50K truck and a 5K sedan don't lose value the same way in dollars.
 
 For models, I compared linear regression, Ridge, and Lasso, using grid search with 5-fold cross validation to tune them, and a simple "guess the median price" baseline to compare against. I used RMSE on log(price) as the main metric because it punishes big misses, and mispricing a car badly is what costs a dealer money.
 
 ## Results
 
-All three models ended up very close to each other, and I went with Ridge since it had the best cross-validation score. On the test set it explained about 78% of the variation in price. The average miss was around $4,400 per car, compared with about $10,600 for the baseline. That is good enough to see what drives price, but I wouldn't use it on its own to set a sticker price.
+All three models ended up very close to each other, and I went with Ridge since it had the best cross-validation score. On the test set it explained about 78% of the variation in price. The average miss was around 4,400 dollars per car, compared with about 10,600 for the baseline. That is good enough to see what drives price, but I wouldn't use it on its own to set a sticker price.
 
 ![Permutation importance](images/permutation_importance.png)
 
