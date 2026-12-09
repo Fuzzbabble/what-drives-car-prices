@@ -1,63 +1,63 @@
 # What Drives the Price of a Car?
 
-Practical Application II for the Berkeley ML/AI certificate program.
+Practical Application II, Berkeley Professional Certificate in Machine Learning and Artificial Intelligence
 
-The full analysis is in the notebook: [what_drives_car_prices.ipynb](what_drives_car_prices.ipynb)
+The full analysis is in the Jupyter notebook: [what_drives_car_prices.ipynb](what_drives_car_prices.ipynb)
 
-## The problem
+## Business Problem
 
-The goal here was to figure out what makes a used car more or less expensive, so a used car dealership could make better decisions about what to keep on the lot. I worked through it using the CRISP-DM process from the module. The data is a sample of about 426K Craigslist listings from the Kaggle used cars dataset.
+A used car dealership wants to refine its inventory strategy by understanding which vehicle characteristics drive price. This project uses a sample of approximately 426,000 Craigslist listings from the Kaggle Used Cars dataset to identify those factors and translate them into recommendations for purchasing and pricing. The analysis follows the CRISP-DM framework.
 
-## What I did
+## Approach
 
-The data needed a lot of cleanup before it was usable. Almost 33K listings had a price of 0 (mostly "call for price" ads), a few had prices in the billions, and some cars had 10 million miles on them. I kept cars priced between 1,000 and 100,000 dollars with under 300K miles and model years from 1990 on. I also removed a large number of duplicate listings, since dealers tend to post the same car in multiple regions. That left about 240K cars.
+The raw data required substantial cleaning. Roughly 33,000 listings had a price of &#36;0 (typically "call for price" advertisements), some prices were in the billions, and some odometer readings were as high as 10 million miles. The analysis was limited to vehicles priced between &#36;1,000 and &#36;100,000, with fewer than 300,000 miles and model years from 1990 to 2021. Duplicate listings, which are common because dealers post the same vehicle in multiple regions, were also removed. Approximately 240,000 listings remained after cleaning.
 
-Several columns had a lot of missing values. I dropped `size` because it was mostly empty. For the other categorical columns I filled the blanks with "unknown" instead of dropping the rows, because otherwise I would have lost most of the data. I also turned model year into car age, which is easier to talk about.
+The `size` column was dropped because about 72% of its values were missing. For the other categorical columns, missing values were labeled "unknown" rather than dropped, which preserved most of the data. Model year was converted to vehicle age to make the results easier to interpret.
 
-Prices are heavily skewed, so I modeled log(price) instead of price. This also means the results can be read as percent changes, which made more sense to me than dollar amounts since a 50K truck and a 5K sedan don't lose value the same way in dollars.
+Because price is strongly right-skewed, the models predict log(price). This also allows the results to be read as percentage changes, which is more meaningful than fixed dollar amounts when comparing a &#36;5,000 sedan with a &#36;50,000 truck.
 
-For models, I compared linear regression, Ridge, and Lasso, using grid search with 5-fold cross validation to tune them, and a simple "guess the median price" baseline to compare against. I used RMSE on log(price) as the main metric because it punishes big misses, and mispricing a car badly is what costs a dealer money.
+Three regression models were compared: linear regression, Ridge, and Lasso. Each was tuned with grid search and 5-fold cross-validation and compared against a baseline that predicts the median price. RMSE on log(price) was used as the primary evaluation metric because it penalizes large errors more heavily, and large pricing errors are the most costly for a dealer.
 
 ## Results
 
-All three models ended up very close to each other, and I went with Ridge since it had the best cross-validation score. On the test set it explained about 78% of the variation in price. The average miss was around 4,400 dollars per car, compared with about 10,600 for the baseline. That is good enough to see what drives price, but I wouldn't use it on its own to set a sticker price.
+The three models performed almost identically. Ridge regression achieved the best cross-validation score and was selected as the final model. On the held-out test set it explained approximately 78% of the variation in price, with a mean absolute error of about &#36;4,400 per vehicle, compared with &#36;10,600 for the baseline. The model is well suited to identifying the drivers of price, but it should not be used on its own to set a listing price.
 
 ![Permutation importance](images/permutation_importance.png)
 
 ## Findings
 
-Some of this confirms what you would expect, but the model puts numbers on it.
+Several results confirm conventional expectations, and the model quantifies them:
 
-- Age matters the most by far. A typical car loses about 7-8% of its value per year over the first 10 years.
-- Mileage is next. After about 50K miles, each additional 10K miles takes off roughly 4%.
-- Trucks and pickups list about 35% higher than a comparable sedan, 4WD adds about 30%, and a V8 adds about 25% over a V6.
-- Brand matters less than I expected compared with age and mileage. Toyota, Lexus, and the German brands hold value better than Ford, while Kia, Hyundai, Nissan, Chrysler, and Mitsubishi come in 15-23% lower.
-- A bad title (salvage, rebuilt, or missing) cuts the price by 22-60%, and "fair" condition costs about 40%.
+- Age is the most important factor. A typical vehicle loses about 7-8% of its value per year over its first ten years.
+- Mileage is the second most important factor. Beyond about 50,000 miles, each additional 10,000 miles reduces value by roughly 4%.
+- Pickups and trucks list about 35% higher than comparable sedans, four-wheel drive adds about 30%, and an 8-cylinder engine adds about 25% compared with a 6-cylinder.
+- Brand has a smaller effect than age and mileage. Toyota, Lexus, and the German luxury brands retain value better than Ford, while Kia, Hyundai, Nissan, Chrysler, and Mitsubishi list 15-23% lower.
+- Salvage, rebuilt, or missing titles reduce price by 22-60%, and "fair" condition reduces it by about 42%.
 
-A few results surprised me more:
+Other results were less expected:
 
-- Going from "good" to "excellent" or "like new" condition only adds about 10%. So reconditioning seems more worthwhile for the worst cars than for cars that are already decent.
-- Paint color basically doesn't matter.
-- Location matters a little. The same car lists about 12% lower in the Northeast and Ohio than in California.
+- Improving a vehicle from "good" to "excellent" or "like new" condition adds only about 10%, which suggests reconditioning budgets are better spent on vehicles in poor condition.
+- Paint color has almost no effect on price.
+- Location has a modest effect. Comparable vehicles list about 12% lower in the Northeast and Ohio than in California.
 
 ![Effect of each feature on price](images/coefficient_effects.png)
 
-## Recommendations for the dealership
+## Recommendations
 
-- Focus on cars roughly 3-8 years old with lower-than-average mileage.
-- Lean toward trucks, 4WD/AWD SUVs, and V8 or diesel pickups.
-- Pay less up front for brands that depreciate faster.
-- Stay away from salvage or rebuilt titles unless the price is really low.
-- Put reconditioning money into the rough cars first.
-- Don't pay extra for color, and it may be worth sourcing cars from cheaper regions.
+- Focus inventory on vehicles approximately 3-8 years old with below-average mileage.
+- Prioritize trucks, four-wheel or all-wheel drive SUVs, and V8 or diesel pickups.
+- Pay less at acquisition for brands that depreciate faster.
+- Avoid salvage and rebuilt titles unless they can be acquired at a significant discount.
+- Direct reconditioning spending toward vehicles in the poorest condition.
+- Avoid paying a premium for color, and consider sourcing inventory from lower-priced regions.
 
-## Next steps
+## Next Steps
 
-These are asking prices, not what cars actually sold for, so I'd want to check the results against real sales data. The dataset is also missing details like trim level and accident history, and I left out the `model` column because it's messy free text with almost 30K different values. Cleaning that up, adding more detail (maybe by decoding VINs), and trying tree-based models would be the next things to try. Used car prices also changed a lot after 2021, so the model would need newer data before being used for real pricing.
+The data reflects asking prices rather than final sale prices, so the findings should be validated against actual sales records. The dataset also lacks trim level, options, and accident history, and the `model` column was excluded because it contains nearly 30,000 inconsistent free-text values. Future work could standardize model names, add vehicle detail through VIN decoding, and evaluate tree-based models such as random forests or gradient boosting. Because used vehicle prices changed significantly after 2021, the model should also be retrained on current data before being used for pricing decisions.
 
-## Files
+## Repository Contents
 
-- `what_drives_car_prices.ipynb`: the full analysis
-- `data/vehicles.zip`: the dataset (pandas reads the zip directly)
-- `images/`: charts used in this README
-- `requirements.txt`: Python packages needed to run the notebook
+- `what_drives_car_prices.ipynb`: complete analysis notebook
+- `data/vehicles.zip`: dataset (read directly by pandas)
+- `images/`: figures referenced in this README
+- `requirements.txt`: Python packages required to run the notebook
